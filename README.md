@@ -18,24 +18,36 @@
   - 正式名称当て・頭文字ピンポイント当て・意味から略語当ての3モード＆ミックス出題で全10問に挑戦可能。
 - **来客数カウンター搭載**
   - 累計来客数・本日の来客数（JST）・あなたの訪問回数をリアルタイム表示（Abacus → CountAPI → localStorage の3層耐障害フォールバック、同一セッション重複防止＆ローカル非加算保護付き）。
+- **全232本のHD解説動画＆動画シアター搭載**
+  - 全215語それぞれの頭文字分解・由来トリビア解説動画に加え、サイト総合案内（1本）・誤解/バクロニム6選特集（1本）・略語の5つのしくみ解説（5本）・全10分野ダイジェスト（10本）の計232本（1280×720 HD・日本語音声解説・WebVTT字幕・WebPポスター付き）を収録。
+  - 専用シアター（連続再生・プレイリスト・分野/検索絞り込み）のほか、各略語カード・詳細モーダル・しくみ解説・誤解セレクションから即座に再生可能。
+  - すべての動画末尾（3.5秒）に、アイコンとテキストのみで構成した **HisatorNotebook** のPRエンドカードを収録。
 - **HisatorNotebook PR バナー掲載**
-  - [HisatorNotebook](https://hisator-notebook.com/) への広告バナー（ミッドページ特集バナー＋フッター前コンパクト案内）を掲載。
+  - [HisatorNotebook](https://hisator-notebook.com/) への広告バナー（動画シアター下・フッター前コンパクト案内）を掲載。
 
 ## 構成ファイル
 
 ```text
 abbreviations/
-├── index.html             # メインページ（セマンティックHTML・SEO/OGP対応）
+├── index.html             # メインページ（セマンティックHTML・SEO/OGP対応・動画シアター）
 ├── favicon.svg            # オリジナル辞典モノグラムアイコン
 ├── robots.txt
+├── sitemap.xml
 ├── .nojekyll
 ├── assets/
-│   └── hisator-logo.png   # HisatorNotebook 公式アイコン
+│   ├── hisator-logo.png     # HisatorNotebook 公式アイコン
+│   └── hisator-logo-hd.png  # HisatorNotebook 高解像度アイコン（動画末尾PR用）
 ├── css/
 │   └── styles.css         # エディトリアル辞典デザインシステム（ライト／ダーク）
-└── js/
-    ├── data-core.js       # カテゴリー・タイプ定義＆前半5ジャンル（117語）
-    ├── data-extended.js   # 後半5ジャンル（98語）＆データ統合
-    ├── visitor-counter.js # 3層耐障害・来客数カウンター
-    └── app.js             # 検索・フィルター・詳細モーダル・クイズ・UI制御
+├── js/
+│   ├── data-core.js       # カテゴリー・タイプ定義＆前半5ジャンル（117語）
+│   ├── data-extended.js   # 後半5ジャンル（98語）＆データ統合
+│   ├── data-videos.js     # 全232本の解説動画マニフェスト（自動生成）
+│   ├── visitor-counter.js # 3層耐障害・来客数カウンター
+│   └── app.js             # 検索・フィルター・動画シアター・詳細モーダル・クイズ・UI制御
+├── videos/                # 全232本のHD解説動画（.mp4）・サムネイル（.webp）・字幕（.vtt）
+└── tools/
+    ├── build-scripts.mjs  # 全232本の解説動画スクリプト生成
+    ├── video-template.html# 1280×720 エディトリアル動画テンプレート
+    └── generate-videos.py # TTS・BGM・Chromium描画・FFmpegエンコード一括パイプライン
 ```
