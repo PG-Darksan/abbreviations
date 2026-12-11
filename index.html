@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>略語アトラス — 215語の正式名称・頭文字分解・クイズ</title>
-  <meta name="description" content="IT・ビジネス・科学・医療・国際機関・ネットスラング・日本語など10分野215語の略語を収録。正式名称・頭文字分解・由来・豆知識を引ける辞典と、誤解されがちなバクロニム特集・4択クイズ">
+  <title>略語アトラス — 215語の正式名称・頭文字分解・解説動画232本・クイズ</title>
+  <meta name="description" content="IT・ビジネス・科学・医療・国際機関・ネットスラング・日本語など10分野215語の略語を収録。全215語＋分野・しくみ特集の計232本の音声・字幕付き解説動画と、正式名称・頭文字分解・バクロニム検証・4択クイズ">
   <link rel="canonical" href="https://pg-darksan.github.io/abbreviations/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="略語アトラス — 215語の正式名称・頭文字分解・クイズ">
-  <meta property="og:description" content="IT・ビジネス・科学・医療・国際機関・ネットスラング・日本語など10分野215語の略語を収録。正式名称・頭文字分解・由来・豆知識を引ける辞典と、誤解されがちなバクロニム特集・4択クイズ">
+  <meta property="og:title" content="略語アトラス — 215語の正式名称・頭文字分解・解説動画232本・クイズ">
+  <meta property="og:description" content="10分野215語の略語を正式名称・頭文字分解・由来・全232本の解説動画で学べるWeb辞典と4択クイズ">
   <meta property="og:url" content="https://pg-darksan.github.io/abbreviations/">
   <meta property="og:site_name" content="略語アトラス">
   <meta property="og:locale" content="ja_JP">
@@ -23,7 +23,7 @@
     "name": "略語アトラス",
     "alternateName": "Abbreviations Atlas",
     "url": "https://pg-darksan.github.io/abbreviations/",
-    "description": "10分野215語の略語を正式名称・頭文字分解・由来・豆知識で引ける辞典と4択クイズ",
+    "description": "10分野215語の略語を正式名称・頭文字分解・由来・232本の解説動画で引ける辞典と4択クイズ",
     "inLanguage": "ja"
   }
   </script>
@@ -53,6 +53,7 @@
       </a>
 
       <nav class="header-nav" aria-label="メインナビゲーション">
+        <a href="#videos">解説動画</a>
         <a href="#dictionary">略語辞典</a>
         <a href="#taxonomy">しくみ＆誤解特集</a>
         <a href="#quiz">略語クイズ</a>
@@ -116,21 +117,25 @@
           </p>
 
           <div class="hero-cta-row">
-            <a class="btn btn-primary" href="#dictionary" id="hero-browse-btn">
+            <a class="btn btn-primary" href="#videos" id="hero-videos-btn">
+              ▶ 解説動画を見る（232本）
+            </a>
+            <a class="btn btn-secondary" href="#dictionary" id="hero-browse-btn">
               略語辞典を検索する
             </a>
-            <button type="button" class="btn btn-secondary" id="hero-random-btn">
-              今日のランダム1語を引く
+            <button type="button" class="btn btn-ghost" id="hero-random-btn">
+              ランダム1語を引く
             </button>
-            <a class="btn btn-ghost" href="#quiz" id="hero-quiz-btn">
-              4択クイズに挑戦 →
-            </a>
           </div>
 
           <div class="hero-stats" aria-label="収録データ概要">
             <div class="hero-stat">
               <span class="hero-stat-num" id="stat-term-count">215</span>
               <span class="hero-stat-label">収録略語数（正式名称付き）</span>
+            </div>
+            <div class="hero-stat">
+              <span class="hero-stat-num" id="stat-video-count">232</span>
+              <span class="hero-stat-label">音声・字幕付き解説動画</span>
             </div>
             <div class="hero-stat">
               <span class="hero-stat-num">10</span>
@@ -147,12 +152,163 @@
         <div class="anatomy-stage" aria-label="インタラクティブ頭文字解剖プレビュー">
           <div class="anatomy-top">
             <span class="anatomy-label">Interactive Acronym Anatomy</span>
-            <button type="button" class="btn btn-ghost btn-sm" id="anatomy-open-detail">
-              詳細を見る ↗
-            </button>
+            <div class="anatomy-top-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="anatomy-play-video">
+                ▶ 動画で見る
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm" id="anatomy-open-detail">
+                詳細を見る ↗
+              </button>
+            </div>
           </div>
           <div class="anatomy-tabs" id="anatomy-tabs" role="tablist" aria-label="サンプル略語切替"></div>
           <div id="anatomy-content" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         EXPLAINER VIDEO THEATER (232 HD Videos with Narration, Subtitles & PR End-Card)
+         ==================================================================== -->
+    <section class="section section-alt" id="videos" aria-labelledby="videos-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">HD EXPLAINER VIDEO THEATER · AUDIO &amp; SUBTITLES</p>
+            <h2 class="section-title" id="videos-heading">
+              解説動画シアター（全<span id="videos-total-badge">232</span>本）
+            </h2>
+            <p class="section-desc">
+              全215語それぞれの頭文字分解・由来トリビア動画に加え、10分野ダイジェスト・略語の5つのしくみ・バクロニム検証特集まで完全動画化。音声解説・日本語字幕付きで再生できます
+            </p>
+          </div>
+          <div class="video-header-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="video-random-btn">
+              ランダム動画を再生
+            </button>
+          </div>
+        </div>
+
+        <!-- Main Stage: 16:9 HD Player + Active Playlist Queue -->
+        <div class="theater-stage">
+          <div class="theater-player-col">
+            <div class="theater-frame">
+              <video
+                id="theater-video"
+                class="theater-video"
+                controls
+                playsinline
+                preload="metadata"
+              >
+                <track
+                  id="theater-track"
+                  kind="subtitles"
+                  srclang="ja"
+                  label="日本語字幕"
+                  default
+                />
+              </video>
+            </div>
+
+            <div class="theater-meta-bar">
+              <div class="theater-now-info">
+                <div class="theater-now-badges">
+                  <span class="theater-badge" id="theater-now-badge">SITE GUIDE</span>
+                  <span class="theater-dur-pill" id="theater-now-dur">0:24</span>
+                </div>
+                <h3 class="theater-now-title" id="theater-now-title">動画を読み込み中…</h3>
+              </div>
+
+              <div class="theater-controls-row">
+                <button type="button" class="btn btn-secondary btn-sm" id="theater-prev-btn">
+                  ← 前の動画
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" id="theater-next-btn">
+                  次の動画 →
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-sm"
+                  id="theater-open-term-btn"
+                  hidden
+                >
+                  辞典カードを開く ↗
+                </button>
+                <label class="theater-autoplay-toggle">
+                  <input type="checkbox" id="theater-autoplay" checked />
+                  <span>連続再生</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Compact HisatorNotebook PR link bar (Icon + Text only, matching video end-cards) -->
+            <div class="theater-pr-bar" aria-label="動画末尾スポンサー：HisatorNotebook">
+              <div class="theater-pr-brand">
+                <img
+                  src="./assets/hisator-logo.png"
+                  width="34"
+                  height="34"
+                  alt="HisatorNotebook アイコン"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <div class="theater-pr-text-wrap">
+                  <div class="theater-pr-title">
+                    <span>HisatorNotebook</span>
+                    <span class="sponsor-pr-badge">PR · 動画末尾広告</span>
+                  </div>
+                  <p class="theater-pr-sub">調べた略語をマインドマップと AI で整理（Windows / Android / macOS）</p>
+                </div>
+              </div>
+              <a
+                class="btn btn-secondary btn-sm"
+                href="https://hisator-notebook.com/"
+                target="_blank"
+                rel="sponsored noopener noreferrer"
+              >
+                公式サイト ↗
+              </a>
+            </div>
+          </div>
+
+          <aside class="theater-queue-col" aria-label="再生キュー">
+            <div class="theater-queue-head">
+              <span class="theater-queue-title">再生リスト</span>
+              <span class="theater-queue-count" id="theater-queue-count">0 本</span>
+            </div>
+            <div class="theater-queue-list" id="theater-queue-list"></div>
+          </aside>
+        </div>
+
+        <!-- Video Library Filter Bar + Grid -->
+        <div class="video-library-controls">
+          <div class="video-filter-tabs" id="video-filter-tabs" role="tablist" aria-label="動画カテゴリー絞り込み"></div>
+          <div class="video-search-wrap">
+            <label class="sr-only" for="video-search-input">動画を検索</label>
+            <input
+              type="search"
+              id="video-search-input"
+              class="search-input video-search-input"
+              placeholder="動画タイトル・略語・分野で絞り込み…"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <div class="video-grid" id="video-grid"></div>
+
+        <div class="empty-state" id="video-empty-state" hidden>
+          <h3>条件に一致する動画が見つかりませんでした</h3>
+          <p>検索キーワードを短くするか、カテゴリーを切り替えてください</p>
+          <button type="button" class="btn btn-primary btn-sm" id="video-reset-btn">
+            すべての特集・動画を表示
+          </button>
+        </div>
+
+        <div class="load-more-wrap" id="video-load-more-wrap" hidden>
+          <button type="button" class="btn btn-secondary" id="video-load-more-btn">
+            さらに動画を表示する
+          </button>
         </div>
       </div>
     </section>
@@ -263,6 +419,9 @@
               複数語の頭文字をつなげて1つの単語のように発音する略語。元の言葉が忘れられがち
             </p>
             <div class="taxonomy-examples">NASA / LASER / RADAR / UNESCO / PIN</div>
+            <button type="button" class="taxonomy-video-btn" data-play-video="type-acronym">
+              ▶ 解説動画を見る
+            </button>
           </article>
 
           <article class="taxonomy-card">
@@ -273,6 +432,9 @@
               頭文字を並べる点は同じだが、単語として読まず1文字ずつ発音する
             </p>
             <div class="taxonomy-examples">API / KPI / MRI / NHK / GDP / URL</div>
+            <button type="button" class="taxonomy-video-btn" data-play-video="type-initialism">
+              ▶ 解説動画を見る
+            </button>
           </article>
 
           <article class="taxonomy-card">
@@ -283,6 +445,9 @@
               長い単語の前後を切り落として短くした略語。日常のカタカナ語に多い
             </p>
             <div class="taxonomy-examples">デマ / インフラ / サブスク / コンビニ</div>
+            <button type="button" class="taxonomy-video-btn" data-play-video="type-clipping">
+              ▶ 解説動画を見る
+            </button>
           </article>
 
           <article class="taxonomy-card">
@@ -293,6 +458,9 @@
               2つの言葉の前半ずつを合体させた語。日本語では「2拍＋2拍＝4拍」に縮めると口馴染みが良くなります。
             </p>
             <div class="taxonomy-examples">パソコン / カラオケ / コスパ / 切手</div>
+            <button type="button" class="taxonomy-video-btn" data-play-video="type-blend">
+              ▶ 解説動画を見る
+            </button>
           </article>
 
           <article class="taxonomy-card">
@@ -303,12 +471,20 @@
               本来は略語ではない記号や造語に、後から正式名称がこじつけられた語
             </p>
             <div class="taxonomy-examples">Wi-Fi / SOS / OK / AD / DVD</div>
+            <button type="button" class="taxonomy-video-btn" data-play-video="type-myth">
+              ▶ 解説動画を見る
+            </button>
           </article>
         </div>
 
         <div class="myth-strip-header">
-          <h3 class="myth-strip-title">実は勘違いされやすい略語セレクション</h3>
-          <span class="section-desc" style="margin: 0;">クリックすると詳しい由来と検証結果が開きます</span>
+          <div>
+            <h3 class="myth-strip-title">実は勘違いされやすい略語セレクション</h3>
+            <span class="section-desc" style="margin: 0;">クリックすると詳しい由来と解説動画が開きます</span>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" data-play-video="special-myths">
+            ▶ 誤解6選まとめ動画を見る
+          </button>
         </div>
         <div class="myth-grid" id="myth-grid"></div>
       </div>
@@ -472,6 +648,7 @@
           <strong>略語アトラス（Abbreviations Atlas）</strong> — 世界の略語を正式名称と由来から学ぶWeb辞典
         </div>
         <div class="footer-links">
+          <a href="#videos">解説動画（232本）</a>
           <a href="#dictionary">略語辞典</a>
           <a href="#taxonomy">しくみ＆誤解特集</a>
           <a href="#quiz">4択クイズ</a>
@@ -535,6 +712,7 @@
   <!-- Scripts -->
   <script src="./js/data-core.js"></script>
   <script src="./js/data-extended.js"></script>
+  <script src="./js/data-videos.js"></script>
   <script src="./js/visitor-counter.js"></script>
   <script src="./js/app.js"></script>
 </body>
