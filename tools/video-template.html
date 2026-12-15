@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1280, initial-scale=1.0" />
+<title>Abbreviations Atlas Video Frame Renderer</title>
+<style>
+  :root {
+    --bg: #f6f3ec;
+    --bg-warm: #ede8dc;
+    --surface: #fffdf9;
+    --surface-tint: #f3efe6;
+    --ink: #14213d;
+    --ink-body: #2c374b;
+    --ink-muted: #5c6678;
+    --ink-faint: #7d8696;
+    --accent: #c84b31;
+    --accent-soft: #fceee9;
+    --teal: #1f6e6c;
+    --teal-soft: #e7f3f2;
+    --gold: #a6721f;
+    --gold-soft: #fbf3e2;
+    --border: rgba(20, 33, 61, 0.12);
+    --border-strong: rgba(20, 33, 61, 0.22);
+    --font-serif: "Noto Serif CJK JP", "DejaVu Serif", Georgia, serif;
+    --font-sans: "Noto Sans CJK JP", "Liberation Sans", sans-serif;
+    --font-mono: "Noto Sans Mono CJK JP", "Liberation Mono", "DejaVu Sans Mono", monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 1280px;
+    height: 720px;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #stage {
+    position: relative;
+    width: 1280px;
+    height: 720px;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 12% 0%, rgba(200, 75, 49, 0.06), transparent 44%),
+      radial-gradient(circle at 92% 96%, rgba(31, 110, 108, 0.07), transparent 46%),
+      var(--bg);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Top editorial rule */
+  .top-rule {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: var(--scene-accent, var(--accent));
+    z-index: 10;
+  }
+
+  /* Subtle frame chrome */
+  .frame-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 26px 56px 0;
+    height: 70px;
+    flex-shrink: 0;
+    z-index: 5;
+  }
+
+  .brand-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    background: var(--scene-accent, var(--accent));
+  }
+
+  .brand-name {
+    font-family: var(--font-serif);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: 0.04em;
+  }
+
+  .brand-en {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-faint);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .scene-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    letter-spacing: 0.08em;
+  }
+
+  .step-dots {
+    display: inline-flex;
+    gap: 6px;
+  }
+
+  .step-dot {
+    width: 24px;
+    height: 5px;
+    border-radius: 99px;
+    background: rgba(20, 33, 61, 0.14);
+  }
+
+  .step-dot.is-active {
+    background: var(--scene-accent, var(--accent));
+  }
+
+  /* Main content body */
+  .frame-body {
+    flex: 1;
+    padding: 22px 56px 46px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    z-index: 4;
+  }
+
+  .watermark {
+    position: absolute;
+    right: 36px;
+    bottom: 18px;
+    font-family: var(--font-serif);
+    font-size: 270px;
+    font-weight: 700;
+    line-height: 0.85;
+    color: rgba(20, 33, 61, 0.04);
+    pointer-events: none;
+    user-select: none;
+    z-index: 1;
+    white-space: nowrap;
+  }
+
+  .kicker-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1.5px solid var(--border-strong);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .pill-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--scene-accent, var(--accent));
+  }
+
+  .pill-accent {
+    background: var(--scene-accent, var(--accent));
+    border-color: transparent;
+    color: #fffdf9;
+  }
+
+  .pill-myth {
+    background: var(--gold-soft);
+    border-color: rgba(166, 114, 31, 0.42);
+    color: #82540d;
+  }
+
+  /* ---------- TEMPLATE: term-intro ---------- */
+  .term-intro-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border-strong);
+    border-radius: 24px;
+    padding: 44px 52px;
+    box-shadow: 0 20px 48px rgba(20, 33, 61, 0.08);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .term-intro-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 10px;
+    background: var(--scene-accent, var(--accent));
+  }
+
+  .term-hero-row {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 22px;
+    margin-bottom: 16px;
+  }
+
+  .term-abbr-xl {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+    line-height: 1.06;
+  }
+
+  .term-reading-lg {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--scene-accent, var(--accent));
+    background: var(--surface-tint);
+    border: 1px solid var(--border);
+    padding: 6px 18px;
+    border-radius: 12px;
+  }
+
+  .term-divider {
+    width: 88px;
+    height: 4px;
+    border-radius: 99px;
+    background: var(--scene-accent, var(--accent));
+    margin: 18px 0 20px;
+  }
+
+  .term-jp-lg {
+    font-family: var(--font-serif);
+    font-size: 34px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.38;
+    margin-bottom: 14px;
+  }
+
+  .term-summary-lg {
+    font-size: 22px;
+    line-height: 1.65;
+    color: var(--ink-muted);
+    max-width: 960px;
+  }
+
+  /* ---------- TEMPLATE: term-anatomy ---------- */
+  .anatomy-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+
+  .anatomy-title-group {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+  }
+
+  .anatomy-abbr-sm {
+    font-family: var(--font-serif);
+    font-size: 46px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.05;
+  }
+
+  .anatomy-reading-sm {
+    font-size: 21px;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  .anatomy-kicker {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--scene-accent, var(--teal));
+    text-transform: uppercase;
+  }
+
+  .full-banner {
+    background: var(--surface);
+    border: 1.5px solid var(--border-strong);
+    border-left: 7px solid var(--scene-accent, var(--accent));
+    border-radius: 16px;
+    padding: 20px 28px;
+    margin-bottom: 22px;
+    box-shadow: 0 8px 24px rgba(20, 33, 61, 0.06);
+  }
+
+  .full-banner-label {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--ink-faint);
+    margin-bottom: 6px;
+  }
+
+  .full-banner-text {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.38;
+  }
+
+  .hl-key {
+    color: #c84b31;
+    background: #fceee9;
+    padding: 0 4px;
+    border-radius: 5px;
+  }
+
+  .parts-grid {
+    display: grid;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .part-tile {
+    background: var(--surface);
+    border: 1.5px solid var(--border-strong);
+    border-top: 4px solid var(--scene-accent, var(--accent));
+    border-radius: 14px;
+    padding: 16px 18px;
+    box-shadow: 0 6px 18px rgba(20, 33, 61, 0.05);
+    transition: opacity 0.2s ease;
+  }
+
+  .part-tile.is-dim {
+    opacity: 0.14;
+    transform: translateY(10px);
+    border-top-color: var(--border);
+  }
+
+  .part-key {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 700;
+    color: #fffdf9;
+    background: var(--scene-accent, var(--accent));
+    padding: 2px 10px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+  }
+
+  .part-word {
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.28;
+    margin-bottom: 5px;
+    word-break: break-word;
+  }
+
+  .part-mean {
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    line-height: 1.42;
+  }
+
+  .jp-ribbon {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--surface-tint);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 22px;
+  }
+
+  .jp-ribbon-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--scene-accent, var(--teal));
+    white-space: nowrap;
+  }
+
+  .jp-ribbon-val {
+    font-family: var(--font-serif);
+    font-size: 23px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  /* ---------- TEMPLATE: term-insight ---------- */
+  .insight-card {
+    border-radius: 22px;
+    padding: 34px 40px;
+    margin-bottom: 20px;
+    box-shadow: 0 14px 36px rgba(20, 33, 61, 0.07);
+    border: 1.5px solid var(--border-strong);
+  }
+
+  .insight-card.is-trivia {
+    background: var(--teal-soft);
+    border-left: 9px solid var(--teal);
+  }
+
+  .insight-card.is-myth {
+    background: var(--gold-soft);
+    border-left: 9px solid var(--gold);
+  }
+
+  .insight-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    letter-spacing: 0.04em;
+  }
+
+  .insight-card.is-trivia .insight-tag { color: var(--teal); }
+  .insight-card.is-myth .insight-tag { color: #8c5c0e; }
+
+  .insight-body {
+    font-size: 27px;
+    font-weight: 600;
+    line-height: 1.62;
+    color: var(--ink);
+  }
+
+  .example-strip {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 28px;
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+  }
+
+  .example-badge {
+    flex-shrink: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--surface);
+    background: var(--ink);
+    padding: 5px 13px;
+    border-radius: 8px;
+    margin-top: 2px;
+  }
+
+  .example-text {
+    font-size: 20px;
+    line-height: 1.55;
+    color: var(--ink-body);
+  }
+
+  /* ---------- TEMPLATE: feature-intro ---------- */
+  .feature-split {
+    display: grid;
+    grid-template-columns: 1.55fr 0.72fr;
+    gap: 34px;
+    align-items: center;
+  }
+
+  .feature-title {
+    font-family: var(--font-serif);
+    font-size: 46px;
+    font-weight: 700;
+    line-height: 1.28;
+    color: var(--ink);
+    margin-bottom: 18px;
+    text-wrap: balance;
+    word-break: auto-phrase;
+  }
+
+  .feature-sub {
+    font-size: 23px;
+    line-height: 1.65;
+    color: var(--ink-muted);
+    margin-bottom: 24px;
+  }
+
+  .feature-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .feature-pill {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1.5px solid var(--border-strong);
+    padding: 7px 16px;
+    border-radius: 10px;
+  }
+
+  .stat-plaque {
+    background: var(--ink);
+    color: #fffdf9;
+    border-radius: 24px;
+    padding: 40px 30px;
+    text-align: center;
+    box-shadow: 0 22px 48px rgba(20, 33, 61, 0.22);
+    border-top: 7px solid var(--scene-accent, var(--accent));
+  }
+
+  .stat-plaque-num {
+    font-family: var(--font-serif);
+    font-size: 76px;
+    font-weight: 700;
+    line-height: 1.05;
+    margin-bottom: 12px;
+    color: #fffdf9;
+  }
+
+  .stat-plaque-label {
+    font-size: 18px;
+    color: rgba(255, 253, 249, 0.78);
+    letter-spacing: 0.04em;
+  }
+
+  /* ---------- TEMPLATE: feature-trio & feature-quad ---------- */
+  .grid-heading {
+    font-family: var(--font-serif);
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 22px;
+  }
+
+  .trio-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .quad-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .showcase-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border-strong);
+    border-top: 5px solid var(--scene-accent, var(--accent));
+    border-radius: 18px;
+    padding: 24px 24px 22px;
+    box-shadow: 0 10px 26px rgba(20, 33, 61, 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .showcase-card.is-dim {
+    opacity: 0.14;
+    transform: translateY(12px);
+  }
+
+  .showcase-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .showcase-abbr {
+    font-family: var(--font-serif);
+    font-size: 34px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+
+  .showcase-reading {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  .showcase-full {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--scene-accent, var(--accent));
+    background: var(--surface-tint);
+    padding: 7px 11px;
+    border-radius: 8px;
+    line-height: 1.4;
+  }
+
+  .showcase-jp {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.38;
+  }
+
+  .showcase-note {
+    font-size: 16px;
+    line-height: 1.52;
+    color: var(--ink-muted);
+  }
+
+  /* ---------- TEMPLATE: feature-takeaway ---------- */
+  .takeaway-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border-strong);
+    border-radius: 24px;
+    padding: 42px 50px;
+    box-shadow: 0 18px 44px rgba(20, 33, 61, 0.08);
+    border-left: 9px solid var(--scene-accent, var(--accent));
+  }
+
+  .takeaway-title {
+    font-family: var(--font-serif);
+    font-size: 40px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 16px;
+    line-height: 1.32;
+  }
+
+  .takeaway-body {
+    font-size: 22px;
+    line-height: 1.65;
+    color: var(--ink-muted);
+    margin-bottom: 22px;
+  }
+
+  .takeaway-highlight {
+    font-size: 25px;
+    font-weight: 700;
+    color: var(--scene-accent, var(--accent));
+    background: var(--surface-tint);
+    padding: 16px 22px;
+    border-radius: 14px;
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+
+  /* ---------- TEMPLATE: ad-hisator (STRICTLY ICON + TEXT ONLY — NO APP INTERNALS) ---------- */
+  #stage.is-ad {
+    background:
+      radial-gradient(circle at 22% 24%, rgba(212, 169, 98, 0.14), transparent 46%),
+      radial-gradient(circle at 82% 78%, rgba(45, 118, 134, 0.16), transparent 50%),
+      linear-gradient(145deg, #0d1520 0%, #142235 55%, #0f1927 100%);
+    color: #f6f1e7;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .ad-frame {
+    width: 1140px;
+    height: 580px;
+    border-radius: 28px;
+    border: 1.5px solid rgba(226, 190, 126, 0.28);
+    background: rgba(18, 30, 47, 0.72);
+    box-shadow: 0 28px 72px rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 64px;
+    padding: 56px 76px;
+    position: relative;
+  }
+
+  .ad-pr-corner {
+    position: absolute;
+    top: 28px;
+    right: 34px;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: #e6c68b;
+    background: rgba(230, 198, 139, 0.12);
+    border: 1px solid rgba(230, 198, 139, 0.35);
+    padding: 6px 16px;
+    border-radius: 999px;
+  }
+
+  .ad-icon-wrap {
+    flex-shrink: 0;
+    width: 230px;
+    height: 230px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle, rgba(230, 198, 139, 0.22) 0%, transparent 72%);
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+
+  .ad-icon {
+    width: 208px;
+    height: 208px;
+    border-radius: 50%;
+    object-fit: contain;
+    filter: drop-shadow(0 16px 34px rgba(0, 0, 0, 0.48));
+  }
+
+  .ad-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 660px;
+  }
+
+  .ad-brand {
+    font-family: var(--font-serif);
+    font-size: 56px;
+    font-weight: 700;
+    color: #fffaf0;
+    letter-spacing: 0.01em;
+    line-height: 1.12;
+    margin-bottom: 18px;
+  }
+
+  .ad-headline {
+    font-family: var(--font-serif);
+    font-size: 32px;
+    font-weight: 700;
+    color: #f3d79e;
+    line-height: 1.45;
+    margin-bottom: 18px;
+  }
+
+  .ad-desc {
+    font-size: 21px;
+    line-height: 1.65;
+    color: rgba(242, 238, 230, 0.84);
+    margin-bottom: 26px;
+  }
+
+  .ad-meta-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 600;
+    color: #fffdf9;
+    padding: 10px 22px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+  }
+
+  .ad-meta-sep {
+    color: #e6c68b;
+  }
+
+  .ad-copy.is-hidden {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  /* ---------- TEMPLATE: poster (crisp card thumbnail) ---------- */
+  #stage.is-poster {
+    background:
+      radial-gradient(circle at 86% 14%, rgba(200, 75, 49, 0.12), transparent 44%),
+      linear-gradient(135deg, #121e33 0%, #192942 58%, #101a2c 100%);
+    color: #fffdf9;
+  }
+
+  .poster-wrap {
+    flex: 1;
+    padding: 50px 64px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+  }
+
+  .poster-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .poster-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 18px;
+    font-weight: 700;
+    color: #f6f3ec;
+  }
+
+  .poster-brand {
+    font-family: var(--font-serif);
+    font-size: 20px;
+    font-weight: 700;
+    color: rgba(255, 253, 249, 0.72);
+  }
+
+  .poster-main-abbr {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    color: #fffdf9;
+    line-height: 1.08;
+    margin-bottom: 14px;
+  }
+
+  .poster-main-full {
+    font-family: var(--font-mono);
+    font-size: 26px;
+    font-weight: 600;
+    color: #f3c4a8;
+    line-height: 1.4;
+    margin-bottom: 14px;
+  }
+
+  .poster-main-jp {
+    font-size: 32px;
+    font-weight: 700;
+    color: rgba(255, 253, 249, 0.94);
+    line-height: 1.38;
+  }
+
+  .poster-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+  }
+
+  .poster-tag {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 700;
+    padding: 8px 18px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.11);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #fffdf9;
+  }
+
+  .poster-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 18px;
+    color: rgba(255, 253, 249, 0.7);
+  }
+</style>
+</head>
+<body>
+  <div id="stage"></div>
+
+<script>
+  function esc(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function abbrFontSize(abbr, base, min) {
+    const len = String(abbr || "").length;
+    if (len <= 3) return base;
+    if (len <= 5) return Math.round(base * 0.88);
+    if (len <= 7) return Math.round(base * 0.74);
+    if (len <= 9) return Math.round(base * 0.62);
+    return Math.max(min, Math.round(base * 0.54));
+  }
+
+  function fullFontSize(full) {
+    const len = String(full || "").length;
+    if (len <= 32) return 32;
+    if (len <= 48) return 27;
+    if (len <= 64) return 23;
+    return 20;
+  }
+
+  function highlightWord(word, key) {
+    const safe = esc(word);
+    if (!key) return safe;
+    const cleanKey = String(key).replace(/[^A-Za-z0-9ぁ-んァ-ヶ一-龥ー]/g, "");
+    if (!cleanKey) return safe;
+    const idx = String(word).toLowerCase().indexOf(cleanKey.toLowerCase());
+    if (idx === -1) return safe;
+    return (
+      esc(word.slice(0, idx)) +
+      `<span class="hl-key">${esc(word.slice(idx, idx + cleanKey.length))}</span>` +
+      esc(word.slice(idx + cleanKey.length))
+    );
+  }
+
+  function highlightFull(full, parts, isMyth) {
+    const str = String(full || "");
+    if (isMyth || !Array.isArray(parts) || parts.length === 0) return esc(str);
+    const highlights = [];
+    let cursor = 0;
+    const lower = str.toLowerCase();
+
+    for (const p of parts) {
+      const rawKey = String(p.key || "").trim();
+      if (!rawKey) continue;
+      const subKeys = rawKey.split(/[／/]/).map((s) => s.trim()).filter((s) => s && s !== "&");
+      const rawWords = String(p.word || "")
+        .replace(/（[^）]*）/g, "")
+        .replace(/\([^)]*\)/g, "")
+        .split(/[／/]/)
+        .map((s) => s.replace(/^-+|-+$/g, "").trim())
+        .filter(Boolean);
+
+      for (let i = 0; i < subKeys.length; i++) {
+        const k = subKeys[i];
+        const w = rawWords[i] || rawWords[0] || "";
+        const kLow = k.toLowerCase();
+        const wLow = w.toLowerCase();
+        let start = -1;
+        if (wLow) {
+          const wPos = lower.indexOf(wLow, cursor);
+          if (wPos !== -1) {
+            const kInW = wLow.indexOf(kLow);
+            if (kInW !== -1) start = wPos + kInW;
+          }
+        }
+        if (start === -1) {
+          const kPos = lower.indexOf(kLow, cursor);
+          if (kPos !== -1) start = kPos;
+        }
+        if (start !== -1) {
+          highlights.push({ start, end: start + k.length });
+          cursor = start + k.length;
+        }
+      }
+    }
+
+    if (highlights.length === 0) return esc(str);
+    highlights.sort((a, b) => a.start - b.start);
+    let html = "";
+    let pos = 0;
+    for (const span of highlights) {
+      if (span.start < pos) continue;
+      html += esc(str.slice(pos, span.start));
+      html += `<span class="hl-key">${esc(str.slice(span.start, span.end))}</span>`;
+      pos = span.end;
+    }
+    html += esc(str.slice(pos));
+    return html;
+  }
+
+  function renderHeader(sceneIndex, totalScenes) {
+    const dots = [];
+    for (let i = 0; i < totalScenes; i++) {
+      dots.push(`<span class="step-dot${i === sceneIndex ? " is-active" : ""}"></span>`);
+    }
+    return `
+      <div class="top-rule"></div>
+      <div class="frame-header">
+        <div class="brand-chip">
+          <span class="brand-dot"></span>
+          <span class="brand-name">略語アトラス</span>
+          <span class="brand-en">Abbreviations Atlas</span>
+        </div>
+        <div class="scene-step">
+          <span class="step-dots">${dots.join("")}</span>
+          <span>0${sceneIndex + 1} / 0${totalScenes}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  window.renderFrame = function (payload) {
+    const stage = document.getElementById("stage");
+    const { template, data = {}, sceneIndex = 0, totalScenes = 3, step = 2, adLogoDataUrl = "" } = payload;
+
+    stage.className = "";
+    stage.style.setProperty("--scene-accent", data.accent || "#c84b31");
+
+    if (template === "ad-hisator") {
+      stage.classList.add("is-ad");
+      const hideCopy = step === 0 ? " is-hidden" : "";
+      stage.innerHTML = `
+        <div class="top-rule" style="background: linear-gradient(90deg, #1f6e6c, #e6c68b, #c84b31);"></div>
+        <div class="ad-frame">
+          <div class="ad-pr-corner">PR · 広告</div>
+          <div class="ad-icon-wrap">
+            <img class="ad-icon" src="${adLogoDataUrl}" alt="HisatorNotebook アイコン" />
+          </div>
+          <div class="ad-copy${hideCopy}">
+            <div class="ad-brand">HisatorNotebook</div>
+            <div class="ad-headline">調べた略語を、マインドマップと AI で整理。</div>
+            <div class="ad-desc">
+              マインドマップ・ノート・PDF・AI 連携を 1 つのワークスペースに。<br />
+              日々の調べものや資格学習をすっきりまとめられます。
+            </div>
+            <div class="ad-meta-line">
+              <span>Windows / Android / macOS 対応</span>
+              <span class="ad-meta-sep">·</span>
+              <span>hisator-notebook.com</span>
+            </div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    if (template === "poster") {
+      stage.classList.add("is-poster");
+      if (data.mode === "term") {
+        const fs = abbrFontSize(data.abbr, 118, 66);
+        stage.innerHTML = `
+          <div class="top-rule"></div>
+          <div class="poster-wrap">
+            <div class="poster-top">
+              <div class="poster-kicker">
+                <span class="pill-dot"></span>
+                <span>${esc(data.kicker)}</span>
+              </div>
+              <div class="poster-brand">略語アトラス · 解説動画</div>
+            </div>
+            <div>
+              <div class="poster-main-abbr" style="font-size:${fs}px;">${esc(data.abbr)}</div>
+              <div class="poster-main-full">${esc(data.full)}</div>
+              <div class="poster-main-jp">${esc(data.jpName)}</div>
+            </div>
+            <div class="poster-foot">
+              <span>読み：${esc(data.reading)}</span>
+              <span>正式名称・頭文字分解・由来を動画で解説</span>
+            </div>
+          </div>
+        `;
+      } else {
+        const tags = (data.tags || []).map((t) => `<span class="poster-tag">${esc(t)}</span>`).join("");
+        stage.innerHTML = `
+          <div class="top-rule"></div>
+          <div class="poster-wrap">
+            <div class="poster-top">
+              <div class="poster-kicker">
+                <span class="pill-dot"></span>
+                <span>${esc(data.kicker)}</span>
+              </div>
+              <div class="poster-brand">略語アトラス · 特集動画</div>
+            </div>
+            <div>
+              <div class="poster-main-abbr" style="font-size:66px;line-height:1.2;">${esc(data.title)}</div>
+              <div class="poster-main-jp" style="font-size:26px;font-weight:500;color:rgba(255,253,249,0.82);">${esc(data.subtitle)}</div>
+              <div class="poster-tags">${tags}</div>
+            </div>
+            <div class="poster-foot">
+              <span>音声解説・日本語字幕付き</span>
+              <span>Abbreviations Atlas</span>
+            </div>
+          </div>
+        `;
+      }
+      return;
+    }
+
+    if (template === "term-intro") {
+      const fs = abbrFontSize(data.abbr, 116, 62);
+      const mythBadge = data.isMyth ? `<span class="pill pill-myth">⚠ 誤解・バクロニム注意</span>` : "";
+      stage.innerHTML = `
+        ${renderHeader(sceneIndex, totalScenes)}
+        <div class="watermark">${esc(String(data.abbr || "").slice(0, 3))}</div>
+        <div class="frame-body">
+          <div class="kicker-row">
+            <span class="pill"><span class="pill-dot"></span>${esc(data.kicker)}</span>
+            ${mythBadge}
+          </div>
+          <div class="term-intro-card">
+            <div class="term-hero-row">
+              <div class="term-abbr-xl" style="font-size:${fs}px;">${esc(data.abbr)}</div>
+              <div class="term-reading-lg">${esc(data.reading)}</div>
+            </div>
+            <div class="term-divider"></div>
+            <div class="term-jp-lg">${esc(data.jpName)}</div>
+            <div class="term-summary-lg">${esc(data.summary)}</div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    if (template === "term-anatomy") {
+      const parts = Array.isArray(data.parts) ? data.parts : [];
+      const count = parts.length;
+      const cols = count <= 2 ? count : count === 3 ? 3 : count === 4 ? 4 : count <= 6 ? 3 : 4;
+      const halfReveal = Math.ceil(count / 2);
+      const fSize = fullFontSize(data.full);
+
+      const tilesHtml = parts
+        .map((p, idx) => {
+          let dim = false;
+          if (step === 0) dim = true;
+          else if (step === 1 && idx >= halfReveal) dim = true;
+          const compact = count >= 5 ? "padding:12px 14px;" : "";
+          const wordSize = count >= 5 ? "font-size:18px;" : "font-size:21px;";
+          const meanSize = count >= 5 ? "font-size:15px;" : "font-size:16.5px;";
+          return `
+            <div class="part-tile${dim ? " is-dim" : ""}" style="${compact}">
+              <div class="part-key">${esc(p.key || "·")}</div>
+              <div class="part-word" style="${wordSize}">${highlightWord(p.word, p.key)}</div>
+              <div class="part-mean" style="${meanSize}">${esc(p.mean)}</div>
+            </div>
+          `;
+        })
+        .join("");
+
+      stage.innerHTML = `
+        ${renderHeader(sceneIndex, totalScenes)}
+        <div class="frame-body" style="justify-content:flex-start;padding-top:16px;">
+          <div class="anatomy-header">
+            <div class="anatomy-title-group">
+              <div class="anatomy-abbr-sm">${esc(data.abbr)}</div>
+              <div class="anatomy-reading-sm">${esc(data.reading)}</div>
+            </div>
+            <div class="anatomy-kicker">${esc(data.kicker)}</div>
+          </div>
+
+          <div class="full-banner">
+            <div class="full-banner-label">OFFICIAL FULL FORM / 正式名称・由来</div>
+            <div class="full-banner-text" style="font-size:${fSize}px;">${highlightFull(data.full, parts, data.isMyth)}</div>
+          </div>
+
+          <div class="parts-grid" style="grid-template-columns: repeat(${Math.max(1, cols)}, minmax(0, 1fr));">
+            ${tilesHtml}
+          </div>
+
+          <div class="jp-ribbon">
+            <span class="jp-ribbon-label">日本語訳</span>
+            <span class="jp-ribbon-val">${esc(data.jpName)}</span>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    if (template === "term-insight") {
+      const cardClass = data.isMyth ? "is-myth" : "is-trivia";
+      const tagPrefix = data.isMyth ? "⚠ " : "✦ ";
+      const footerBadge = data.example ? "使用例" : "要点";
+      const footerText = data.example || data.summary;
+      const bodySize = String(data.insightText || "").length > 96 ? 24 : 27;
+
+      stage.innerHTML = `
+        ${renderHeader(sceneIndex, totalScenes)}
+        <div class="frame-body">
+          <div class="anatomy-header" style="margin-bottom:20px;">
+            <div class="anatomy-title-group">
+              <div class="anatomy-abbr-sm">${esc(data.abbr)}</div>
+              <div class="anatomy-reading-sm">${esc(data.reading)} — ${esc(data.jpName)}</div>
+            </div>
+          </div>
+
+          <div class="insight-card ${cardClass}">
+            <div class="insight-tag">${tagPrefix}${esc(data.insightTag)}</div>
+            <div class="insight-body" style="font-size:${bodySize}px;">${esc(data.insightText)}</div>
+          </div>
+
+          <div class="example-strip">
+            <span class="example-badge">${footerBadge}</span>
+            <div class="example-text">${esc(footerText)}</div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    if (template === "feature-intro") {
+      const pills = (data.pills || []).map((p) => `<span class="feature-pill">${esc(p)}</span>`).join("");
+      stage.innerHTML = `
+        ${renderHeader(sceneIndex, totalScenes)}
+        <div class="frame-body">
+          <div class="kicker-row">
+            <span class="pill pill-accent">${esc(data.kicker)}</span>
+          </div>
+          <div class="feature-split">
+            <div>
+              <div class="feature-title">${esc(data.title)}</div>
+              <div class="feature-sub">${esc(data.subtitle)}</div>
+              <div class="feature-pills">${pills}</div>
+            </div>
+            <div class="stat-plaque">
+              <div class="stat-plaque-num">${esc(data.statNum)}</div>
+              <div class="stat-plaque-label">${esc(data.statLabel)}</div>
+            </div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    if (template === "feature-trio") {
+      const items = data.items || [];
+      const cards = items
+        .map((it, idx) => {
+          const dim = (step === 0 && idx > 0) || (step === 1 && idx > 1);
+          return `
+            <div class="showcase-card${dim ? " is-dim" : ""}">
+              <div class="showcase-head">
+                <div class="showcase-abbr">${esc(it.abbr)}</div>
+                <div class="showcase-reading">${esc(it.reading)}</div>
+              </div>
+              <div class="showcase-full">${esc(it.full)}</div>
+              <div class="showcase-jp">${esc(it.jpName)}</div>
+              <div class="showcase-note">${esc(it.note)}</div>
+            </div>
+          `;
+        })
+        .join("");
+      stage.innerHTML = `
+        ${renderHeader(sceneIndex, totalScenes)}
+        <div class="frame-body">
+          <div class="kicker-row" style="margin-bottom:10px;">
+            <span class="pill"><span class="pill-dot"></span>${esc(data.kicker)}</span>
+          </div>
+          <div class="grid-heading">${esc(data.heading)}</div>
+          <div class="trio-grid">${cards}</div>
+        </div>
+      `;
+      return;
+    }
+
+    if (template === "feature-quad") {
+      const items = data.items || [];
+      const cards = items
+        .map((it, idx) => {
+          const dim = (step === 0 && idx >= 2) || (step === 1 && idx >= 3);
+          return `
+            <div class="showcase-card${dim ? " is-dim" : ""}" style="padding:20px 22px;">
+              <div class="showcase-head">
+                <div class="showcase-abbr" style="font-size:30px;">${esc(it.abbr)}</div>
+                <div class="showcase-reading">${esc(it.reading)}</div>
+              </div>
+              <div class="showcase-full">${esc(it.full)}</div>
+              <div class="showcase-jp" style="font-size:18px;">${esc(it.jpName)}</div>
+            </div>
+          `;
+        })
+        .join("");
+      stage.innerHTML = `
+        ${renderHeader(sceneIndex, totalScenes)}
+        <div class="frame-body">
+          <div class="kicker-row" style="margin-bottom:10px;">
+            <span class="pill"><span class="pill-dot"></span>${esc(data.kicker)}</span>
+          </div>
+          <div class="grid-heading" style="margin-bottom:16px;">${esc(data.heading)}</div>
+          <div class="quad-grid">${cards}</div>
+        </div>
+      `;
+      return;
+    }
+
+    if (template === "feature-takeaway") {
+      const tags = (data.tags || []).map((t) => `<span class="feature-pill" style="font-size:16px;">${esc(t)}</span>`).join("");
+      stage.innerHTML = `
+        ${renderHeader(sceneIndex, totalScenes)}
+        <div class="frame-body">
+          <div class="kicker-row">
+            <span class="pill pill-accent">${esc(data.kicker)}</span>
+          </div>
+          <div class="takeaway-card">
+            <div class="takeaway-title">${esc(data.title)}</div>
+            <div class="takeaway-body">${esc(data.body)}</div>
+            <div class="takeaway-highlight">${esc(data.highlight)}</div>
+            <div class="feature-pills">${tags}</div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+  };
+</script>
+</body>
+</html>
