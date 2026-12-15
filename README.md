@@ -2,7 +2,7 @@
 
 世界の略語・頭字語・身近な日本語略語を**正式名称（フルスペル）・頭文字分解・由来・豆知識・例文・4択クイズ**でわかりやすく解説するインタラクティブWeb辞典です。
 
-- **公開サイト（GitHub Pages）**: https://pg-darksan.github.io/abbreviations/
+- **公開サイト（GitHub Pages）**: https://abbreviations.hisator-notebook.com/
 
 ## 主な特徴
 
